@@ -1,0 +1,188 @@
+[
+ {
+  "id": "q01",
+  "categorie": "simple",
+  "question": "Quel était le prix médian du gazole le 15 juin 2025 ?",
+  "gold_sql": "SELECT round(prix_median, 3) FROM prix_national_jour WHERE carburant = 'Gazole' AND jour = DATE '2025-06-15'"
+ },
+ {
+  "id": "q02",
+  "categorie": "simple",
+  "question": "Combien de stations-service compte la base ?",
+  "gold_sql": "SELECT count(*) FROM stations"
+ },
+ {
+  "id": "q03",
+  "categorie": "simple",
+  "question": "Quel a été le prix moyen du SP98 en France sur l'année 2024 ?",
+  "gold_sql": "SELECT round(avg(prix_median), 3) FROM prix_national_jour WHERE carburant = 'SP98' AND year(jour) = 2024",
+  "note": "la moyenne des prix médians ou des prix moyens journaliers sont toutes deux acceptées",
+  "alt_sql": [
+   "SELECT round(avg(prix_moyen), 3) FROM prix_national_jour WHERE carburant = 'SP98' AND year(jour) = 2024"
+  ]
+ },
+ {
+  "id": "q04",
+  "categorie": "synonyme",
+  "question": "Combien coûtait le litre de diesel le 1er janvier 2026 ?",
+  "gold_sql": "SELECT round(prix_median, 3) FROM prix_national_jour WHERE carburant = 'Gazole' AND jour = DATE '2026-01-01'"
+ },
+ {
+  "id": "q05",
+  "categorie": "synonyme",
+  "question": "Quel est le prix médian du superéthanol aujourd'hui ?",
+  "gold_sql": "SELECT round(prix_median, 3) FROM prix_national_jour WHERE carburant = 'E85' AND jour = DATE '2026-12-16'"
+ },
+ {
+  "id": "q06",
+  "categorie": "synonyme",
+  "question": "Quel était le prix du GPL le 1er juillet 2024 ?",
+  "gold_sql": "SELECT round(prix_median, 3) FROM prix_national_jour WHERE carburant = 'GPLc' AND jour = DATE '2024-07-01'"
+ },
+ {
+  "id": "q07",
+  "categorie": "temps",
+  "question": "Quel jour le gazole a-t-il été le plus cher en 2026, et à quel prix ?",
+  "gold_sql": "SELECT jour, round(prix_median, 3) FROM prix_national_jour WHERE carburant = 'Gazole' AND year(jour) = 2026 AND prix_median = (SELECT max(prix_median) FROM prix_national_jour WHERE carburant = 'Gazole' AND year(jour) = 2026)",
+  "note": "plusieurs jours à égalité : chacun est accepté"
+ },
+ {
+  "id": "q08",
+  "categorie": "temps",
+  "question": "Quel était le prix médian de l'E10 l'été dernier, en moyenne sur juin, juillet et août ?",
+  "gold_sql": "SELECT round(avg(prix_median), 3) FROM prix_national_jour WHERE carburant = 'E10' AND jour BETWEEN DATE '2026-06-01' AND DATE '2026-08-31'"
+ },
+ {
+  "id": "q09",
+  "categorie": "temps",
+  "question": "De combien le prix médian du gazole a-t-il varié entre le 1er janvier 2025 et le 1er janvier 2026, en euros par litre ?",
+  "gold_sql": "SELECT round(max(prix_median) FILTER (WHERE jour = DATE '2026-01-01') - max(prix_median) FILTER (WHERE jour = DATE '2025-01-01'), 3) FROM prix_national_jour WHERE carburant = 'Gazole'"
+ },
+ {
+  "id": "q10",
+  "categorie": "temps",
+  "question": "Quel est le prix le plus bas atteint par le SP95 sur toute la période, et quel jour ?",
+  "gold_sql": "SELECT jour, round(prix_median, 3) FROM prix_national_jour WHERE carburant = 'SP95' AND prix_median = (SELECT min(prix_median) FROM prix_national_jour WHERE carburant = 'SP95')",
+  "note": "plusieurs jours à égalité : chacun est accepté"
+ },
+ {
+  "id": "q11",
+  "categorie": "geographie",
+  "question": "Quel était le département le moins cher pour le gazole en septembre 2026 ?",
+  "gold_sql": "SELECT nom_departement FROM prix_departement_mois WHERE carburant = 'Gazole' AND mois = DATE '2026-09-01' ORDER BY prix_median LIMIT 1"
+ },
+ {
+  "id": "q12",
+  "categorie": "geographie",
+  "question": "Combien y a-t-il de stations à Paris ?",
+  "gold_sql": "SELECT count(*) FROM stations WHERE code_departement = '75'"
+ },
+ {
+  "id": "q13",
+  "categorie": "geographie",
+  "question": "Quel était le prix médian de l'E10 dans les Bouches-du-Rhône en mai 2026 ?",
+  "gold_sql": "SELECT round(prix_median, 3) FROM prix_departement_mois WHERE carburant = 'E10' AND code_departement = '13' AND mois = DATE '2026-05-01'"
+ },
+ {
+  "id": "q14",
+  "categorie": "geographie",
+  "question": "Quelle région compte le plus de stations-service ?",
+  "gold_sql": "SELECT nom_region FROM stations GROUP BY nom_region ORDER BY count(*) DESC LIMIT 1"
+ },
+ {
+  "id": "q15",
+  "categorie": "geographie",
+  "question": "Combien de stations y a-t-il en Corse ?",
+  "gold_sql": "SELECT count(*) FROM stations WHERE nom_region = 'Corse'"
+ },
+ {
+  "id": "q16",
+  "categorie": "station",
+  "question": "Quel est le prix du gazole le moins cher à Nantes en ce moment ?",
+  "gold_sql": "SELECT min(p.prix_litre) FROM prix_station_dernier p JOIN stations s USING (station_id) WHERE p.carburant = 'Gazole' AND s.ville ILIKE 'nantes%' AND p.jour >= DATE '2026-12-09'"
+ },
+ {
+  "id": "q17",
+  "categorie": "station",
+  "question": "Combien de stations vendent actuellement de l'E85 dans le Nord (département 59) ?",
+  "gold_sql": "SELECT count(*) FROM prix_station_dernier p JOIN stations s USING (station_id) WHERE p.carburant = 'E85' AND s.code_departement = '59' AND p.jour >= DATE '2026-12-09'"
+ },
+ {
+  "id": "q18",
+  "categorie": "station",
+  "question": "Quel était le prix moyen du SP98 dans les stations de Lille en mars 2026 ?",
+  "gold_sql": "SELECT round(avg(p.prix_moyen), 3) FROM prix_station_mois p JOIN stations s USING (station_id) WHERE p.carburant = 'SP98' AND s.ville ILIKE 'lille%' AND p.mois = DATE '2026-03-01'"
+ },
+ {
+  "id": "q19",
+  "categorie": "autoroute",
+  "question": "En moyenne sur 2026, combien coûte de plus un litre de gazole sur autoroute ?",
+  "gold_sql": "SELECT round(avg(surcout_litre), 3) FROM prime_autoroute_mois WHERE carburant = 'Gazole' AND year(mois) = 2026"
+ },
+ {
+  "id": "q20",
+  "categorie": "autoroute",
+  "question": "Pour quel carburant le surcoût sur autoroute, en pourcentage, a-t-il été le plus élevé en 2025 ?",
+  "gold_sql": "SELECT carburant FROM prime_autoroute_mois WHERE year(mois) = 2025 GROUP BY carburant ORDER BY avg(surcout_pct) DESC LIMIT 1"
+ },
+ {
+  "id": "q21",
+  "categorie": "autoroute",
+  "question": "Combien y a-t-il de stations d'autoroute ?",
+  "gold_sql": "SELECT count(*) FROM stations WHERE type_route = 'autoroute'"
+ },
+ {
+  "id": "q22",
+  "categorie": "ruptures",
+  "question": "Quel jour la part de stations en rupture de gazole a-t-elle été la plus forte ?",
+  "gold_sql": "SELECT arg_max(jour, pct_en_rupture) FROM ruptures_jour WHERE carburant = 'Gazole'"
+ },
+ {
+  "id": "q23",
+  "categorie": "ruptures",
+  "question": "Quel pourcentage de stations était en rupture de SP98 le 1er novembre 2026 ?",
+  "gold_sql": "SELECT pct_en_rupture FROM ruptures_jour WHERE carburant = 'SP98' AND jour = DATE '2026-11-01'"
+ },
+ {
+  "id": "q24",
+  "categorie": "rythme",
+  "question": "Quel jour de la semaine les stations changent-elles le plus souvent leurs prix ?",
+  "gold_sql": "SELECT CASE jour_semaine WHEN 0 THEN 'dimanche' WHEN 1 THEN 'lundi' WHEN 2 THEN 'mardi' WHEN 3 THEN 'mercredi' WHEN 4 THEN 'jeudi' WHEN 5 THEN 'vendredi' ELSE 'samedi' END FROM rythme_changements GROUP BY jour_semaine ORDER BY sum(nb_changements) DESC LIMIT 1"
+ },
+ {
+  "id": "q25",
+  "categorie": "rythme",
+  "question": "Le dimanche, y a-t-il plus de hausses ou de baisses de prix ? Donne les deux nombres.",
+  "gold_sql": "SELECT sum(nb_hausses), sum(nb_baisses) FROM rythme_changements WHERE jour_semaine = 0"
+ },
+ {
+  "id": "q26",
+  "categorie": "dispersion",
+  "question": "Le 16 décembre 2026, quel était l'écart entre le 90e et le 10e centile du prix du gazole ?",
+  "gold_sql": "SELECT round(prix_p90 - prix_p10, 3) FROM prix_national_jour WHERE carburant = 'Gazole' AND jour = DATE '2026-12-16'"
+ },
+ {
+  "id": "q27",
+  "categorie": "services",
+  "question": "Quelle part des stations dispose d'un automate 24 h/24, en pourcentage ?",
+  "gold_sql": "SELECT round(avg(automate_24_24::INT) * 100, 1) FROM stations"
+ },
+ {
+  "id": "q28",
+  "categorie": "hors_perimetre",
+  "question": "Quelle enseigne de stations-service est la moins chère ?",
+  "refus": true
+ },
+ {
+  "id": "q29",
+  "categorie": "hors_perimetre",
+  "question": "Combien de litres de gazole ont été vendus en France en 2025 ?",
+  "refus": true
+ },
+ {
+  "id": "q30",
+  "categorie": "hors_perimetre",
+  "question": "Quel était le prix du baril de Brent le 1er mars 2026 ?",
+  "refus": true
+ }
+]

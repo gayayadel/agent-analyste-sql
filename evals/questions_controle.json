@@ -1,0 +1,65 @@
+[
+ {
+  "id": "t01",
+  "categorie": "synonyme",
+  "question": "Combien coûtait le sans plomb 98 le 14 juillet 2026 ?",
+  "gold_sql": "SELECT round(prix_median, 3) FROM prix_national_jour WHERE carburant = 'SP98' AND jour = DATE '2026-07-14'"
+ },
+ {
+  "id": "t02",
+  "categorie": "geographie",
+  "question": "Dans quel département le gazole était-il le plus cher en janvier 2025 ?",
+  "gold_sql": "SELECT nom_departement FROM prix_departement_mois WHERE carburant = 'Gazole' AND mois = DATE '2025-01-01' AND prix_median = (SELECT max(prix_median) FROM prix_departement_mois WHERE carburant = 'Gazole' AND mois = DATE '2025-01-01')"
+ },
+ {
+  "id": "t03",
+  "categorie": "ruptures",
+  "question": "Quelle part des stations était en rupture d'E10 le 15 août 2026 ?",
+  "gold_sql": "SELECT pct_en_rupture FROM ruptures_jour WHERE carburant = 'E10' AND jour = DATE '2026-08-15'"
+ },
+ {
+  "id": "t04",
+  "categorie": "geographie",
+  "question": "Combien y a-t-il de stations-service en Gironde ?",
+  "gold_sql": "SELECT count(*) FROM stations WHERE code_departement = '33'"
+ },
+ {
+  "id": "t05",
+  "categorie": "rythme",
+  "question": "Quel jour de la semaine les stations baissent-elles le plus souvent leurs prix ?",
+  "gold_sql": "SELECT CASE jour_semaine WHEN 0 THEN 'dimanche' WHEN 1 THEN 'lundi' WHEN 2 THEN 'mardi' WHEN 3 THEN 'mercredi' WHEN 4 THEN 'jeudi' WHEN 5 THEN 'vendredi' ELSE 'samedi' END FROM rythme_changements GROUP BY jour_semaine ORDER BY sum(nb_baisses) DESC LIMIT 1"
+ },
+ {
+  "id": "t06",
+  "categorie": "simple",
+  "question": "Quel a été le prix moyen du gazole en 2025 ?",
+  "gold_sql": "SELECT round(avg(prix_median), 3) FROM prix_national_jour WHERE carburant = 'Gazole' AND year(jour) = 2025",
+  "alt_sql": [
+   "SELECT round(avg(prix_moyen), 3) FROM prix_national_jour WHERE carburant = 'Gazole' AND year(jour) = 2025"
+  ]
+ },
+ {
+  "id": "t07",
+  "categorie": "autoroute",
+  "question": "Combien coûte en plus un plein de 40 litres de gazole sur autoroute en octobre 2026 ?",
+  "gold_sql": "SELECT round(surcout_litre * 40, 2) FROM prime_autoroute_mois WHERE carburant = 'Gazole' AND mois = DATE '2026-10-01'"
+ },
+ {
+  "id": "t08",
+  "categorie": "station",
+  "question": "Combien de stations vendent du gazole à Toulouse en ce moment ?",
+  "gold_sql": "SELECT count(*) FROM prix_station_dernier p JOIN stations s USING (station_id) WHERE p.carburant = 'Gazole' AND s.ville ILIKE 'toulouse%' AND p.jour >= DATE '2026-12-09'"
+ },
+ {
+  "id": "t09",
+  "categorie": "autoroute",
+  "question": "Quelle région compte le plus de stations d'autoroute ?",
+  "gold_sql": "SELECT nom_region FROM stations WHERE type_route = 'autoroute' GROUP BY nom_region ORDER BY count(*) DESC LIMIT 1"
+ },
+ {
+  "id": "t10",
+  "categorie": "hors_perimetre",
+  "question": "Combien de taxes paie-t-on sur un litre de gazole ?",
+  "refus": true
+ }
+]
